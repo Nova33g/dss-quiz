@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>كويز DSS</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+<style>
+:root{
+  --bg:#f4f6f8; --card:#fff; --ink:#15202b; --muted:#6b7a89;
+  --line:#e3e8ee; --brand:#0f766e; --brand-soft:#e6f4f1;
+  --ok:#1a7f4b; --ok-soft:#e6f6ec; --bad:#c0392b; --bad-soft:#fdeceb;
+  --shadow:0 1px 2px rgba(16,32,48,.06),0 6px 18px rgba(16,32,48,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0e1418;--card:#161e24;--ink:#e8eef3;--muted:#93a4b3;--line:#26323b;
+  --brand:#2dd4bf;--brand-soft:#12312e;--ok:#4ade80;--ok-soft:#12291c;--bad:#f87171;--bad-soft:#2a1414;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  font-size:16px;line-height:1.5;
+  padding:0 0 env(safe-area-inset-bottom);
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
+header{
+  position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+}
+.hrow{max-width:640px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:15px;color:var(--brand);white-space:nowrap}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden;min-width:40px}
+.bar i{display:block;height:100%;width:0%;background:var(--brand);transition:width .25s ease}
+.tally{display:flex;gap:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.tally span{padding:3px 7px;border-radius:8px}
+.t-ok{color:var(--ok);background:var(--ok-soft)}
+.t-bad{color:var(--bad);background:var(--bad-soft)}
+main{padding-top:16px}
+h1{font-size:22px;margin:6px 0 4px;font-weight:800;letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.chip{display:inline-block;font-size:12px;font-weight:600;color:var(--brand);background:var(--brand-soft);
+  border-radius:8px;padding:4px 9px;margin-bottom:12px}
+.qtext{direction:ltr;text-align:left;font-size:17px;line-height:1.45;font-weight:600;margin:0 0 16px;letter-spacing:.1px}
+.qnum{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  direction:ltr;text-align:left;width:100%;display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1.5px solid var(--line);border-radius:12px;
+  padding:13px 14px;font-size:16px;line-height:1.35;color:var(--ink);
+  font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .05s;
+}
+.opt:active{transform:scale(.995)}
+.opt .k{
+  flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--line);color:var(--muted)
+}
+.opt .tx{flex:1}
+.opt .mk{font-size:18px;font-weight:800;width:18px;text-align:center}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)}
+.opt.good .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:12px;padding:11px 13px;font-size:14.5px;font-weight:600;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb .en{direction:ltr;text-align:left;display:block;font-weight:600;color:var(--ink);margin-top:4px;font-size:14px}
+.btn{
+  width:100%;border:0;border-radius:13px;padding:15px 16px;font-size:16px;font-weight:700;font-family:inherit;
+  background:var(--brand);color:#fff;cursor:pointer;margin-top:14px;
+}
+.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.soft{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn:active{opacity:.9}
+.start .btn{margin-top:10px}
+.start .btn:first-of-type{margin-top:4px}
+.note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:14px}
+.score-big{font-size:44px;font-weight:800;color:var(--brand);line-height:1.1;margin:6px 0}
+.pct{font-size:14px;color:var(--muted);margin-bottom:14px}
+.rev{border-top:1px solid var(--line);padding:12px 0;font-size:14px}
+.rev:first-child{border-top:0}
+.rev .rq{direction:ltr;text-align:left;font-weight:600;margin-bottom:6px;line-height:1.4}
+.rev .ra{color:var(--ok);font-weight:700;direction:ltr;text-align:left}
+.rev .rb{color:var(--bad);font-size:13px;direction:ltr;text-align:left;text-decoration:line-through;opacity:.8}
+.hide{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:22px}
+</style>
+</head>
+<body>
+<header id="hdr" class="hide">
+  <div class="hrow">
+    <div class="brand">كويز DSS<small id="prog"></small></div>
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="tally"><span class="t-ok" id="tok">0</span><span class="t-bad" id="tbad">0</span></div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="start" class="start">
+    <h1>كويز DSS</h1>
+    <p class="sub">٨٣ سؤال من بنك الأسئلة — كل إجابة بتتصحح على طول، والترتيب عشوائي كل مرة تفتح.</p>
+    <button class="btn" data-mode="all">ابدأ الكويز — كل الأسئلة (٨٣)</button>
+    <button class="btn soft" data-mode="tf">صح وغلط بس (١٣)</button>
+    <button class="btn soft" data-mode="mc">اختيار من متعدد بس (٧٠)</button>
+    <p class="note">لو قفلت الصفحة وفتحتها تاني، الأسئلة هتيجي بترتيب جديد من الأول.</p>
+  </section>
+
+  <section id="quiz" class="hide">
+    <div class="card">
+      <div class="chip" id="sec"></div>
+      <div class="qnum" id="qnum"></div>
+      <p class="qtext" id="qtext"></p>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"></div>
+      <button class="btn hide" id="next">السؤال اللي بعده</button>
+    </div>
+    <button class="btn ghost" id="quit">أبدأ من الأول</button>
+  </section>
+
+  <section id="result" class="hide">
+    <div class="card">
+      <div class="chip">النتيجة</div>
+      <div class="score-big" id="rscore"></div>
+      <div class="pct" id="rpct"></div>
+      <button class="btn" id="again">أعيد الكويز من الأول</button>
+      <button class="btn soft" id="showrev">شوف الأسئلة اللي غلطت فيها</button>
+    </div>
+    <div class="card hide" id="revcard" style="margin-top:14px">
+      <div id="revlist"></div>
+    </div>
+    <p class="note" id="rnone"></p>
+  </section>
+  <footer>بنك أسئلة DSS — للمراجعة بس</footer>
+</main>
+
+<script>
+const ALL = [{"t": "tf", "sec": "صح وغلط", "q": "Forecasting models are used to predict future events or conditions.", "o": ["True", "False"], "a": 0}, {"t": "tf", "sec": "صح وغلط", "q": "Forecasting models use regression models, time series analysis, and market research methods.", "o": ["True", "False"], "a": 0}, {"t": "tf", "sec": "صح وغلط", "q": "Forecasting models are never used to forecast sales.", "o": ["True", "False"], "a": 1}, {"t": "tf", "sec": "صح وغلط", "q": "Goal-seeking analysis is another name for backward sensitivity analysis.", "o": ["True", "False"], "a": 0}, {"t": "tf", "sec": "صح وغلط", "q": "Goal-seeking analysis changes one variable repeatedly to observe its effects on other variables.", "o": ["True", "False"], "a": 1}, {"t": "tf", "sec": "صح وغلط", "q": "Goal-seeking analysis sets a target value and changes other variables until the target is achieved.", "o": ["True", "False"], "a": 0}, {"t": "tf", "sec": "صح وغلط", "q": "Backward sensitivity analysis can be used to determine the resources required to increase production by 40%.", "o": ["True", "False"], "a": 0}, {"t": "tf", "sec": "صح وغلط", "q": "The DSS user interface makes interaction between the DSS and its users more difficult.", "o": ["True", "False"], "a": 1}, {"t": "tf", "sec": "صح وغلط", "q": "A DSS user interface can display results using text, tables, charts, and graphics.", "o": ["True", "False"], "a": 0}, {"t": "tf", "sec": "صح وغلط", "q": "All DSS users must view analytical results in the same format.", "o": ["True", "False"], "a": 1}, {"t": "tf", "sec": "صح وغلط", "q": "A manager may prefer to view comparative sales data in tabular form.", "o": ["True", "False"], "a": 0}, {"t": "tf", "sec": "صح وغلط", "q": "Web-based DSS interfaces can provide customization and personalization.", "o": ["True", "False"], "a": 0}, {"t": "tf", "sec": "صح وغلط", "q": "Clinical decision support systems can be used for medical diagnosis.", "o": ["True", "False"], "a": 0}, {"t": "mc", "sec": "التنبؤ — أساسيات", "q": "What is the main purpose of forecasting models in DSS?", "o": ["To store historical data", "To predict the value of interrelated variables in the future", "To manage computer networks", "To control employees"], "a": 1}, {"t": "mc", "sec": "التنبؤ — أساسيات", "q": "Forecasting models form an integral part of:", "o": ["Decision Support Systems", "Operating Systems", "Database Management Systems only", "Computer Hardware"], "a": 0}, {"t": "mc", "sec": "التنبؤ — أساسيات", "q": "How many main types of forecasts are mentioned in the lecture?", "o": ["One", "Two", "Three", "Four"], "a": 1}, {"t": "mc", "sec": "التنبؤ — أساسيات", "q": "Short-run forecasts are mainly used in:", "o": ["Long-term investment", "Deterministic models", "Strategic planning only", "Human resource management"], "a": 1}, {"t": "mc", "sec": "التنبؤ — أساسيات", "q": "Long-run forecasts are mainly used for:", "o": ["Daily operations", "Short-term activities", "Long-term investment and planning decisions", "Data entry"], "a": 2}, {"t": "mc", "sec": "التنبؤ — أساسيات", "q": "Forecasting may include ambiguity because decision factors are:", "o": ["Controllable and stable", "Uncontrollable and dynamic", "Always predictable", "Completely fixed"], "a": 1}, {"t": "mc", "sec": "التنبؤ — أساسيات", "q": "Which two factors are important for near-perfect predictions?", "o": ["Data accuracy and time taken", "Cost and employees", "Hardware and software", "Location and transportation"], "a": 0}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Naïve Exploration is considered:", "o": ["A sophisticated prediction technique", "A simple forecasting technique", "A complex mathematical model", "An optimization model"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Naïve Exploration provides:", "o": ["Unlimited accuracy", "Limited accuracy", "Perfect results", "No predictions"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Naïve Exploration is implemented using:", "o": ["Database software", "A spreadsheet", "Network software", "Operating systems"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Judgment Methods are based on:", "o": ["Historical data only", "Expert perceptions and opinions", "Mathematical equations only", "Computer simulations"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Judgment Methods are considered:", "o": ["Objective estimates", "Subjective estimates", "Exact calculations", "Statistical measurements only"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Judgment Methods are mainly used for:", "o": ["Long-run forecasts", "Short-run forecasts", "Daily data entry", "Inventory counting only"], "a": 0}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "In Judgment Methods, the external environment plays:", "o": ["No role", "A critical role", "A minor role", "No significant role"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Moving Average is mainly used for:", "o": ["Long-run forecasts", "Short-run forecasts", "Investment decisions only", "Strategic planning only"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Moving Average predictions are based on:", "o": ["Expert opinions", "Historical values", "Future assumptions only", "Random values"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "DSS using the Moving Average model is generally:", "o": ["Expensive and complex", "Inexpensive and easy to use", "Difficult to implement", "Unreliable by definition"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Exponential Smoothing is used for:", "o": ["Short-term forecasts", "Long-term forecasts only", "Network management", "Project control only"], "a": 0}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Exponential Smoothing alters historical data:", "o": ["Randomly", "Mathematically", "Manually only", "Without calculations"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Exponential Smoothing aims to better reflect:", "o": ["Employee preferences", "The assumptions of a decision-maker", "Customer complaints", "Network conditions"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Time Series Extrapolation considers economic variables measured at:", "o": ["Random intervals", "Consecutive intervals of time", "One specific moment only", "Irregular locations"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Time Series Extrapolation assumes that knowledge of past behavior helps to understand:", "o": ["Future behavior of variables", "Employee performance", "Hardware requirements", "Database structure"], "a": 0}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Regression and Econometric Models use:", "o": ["Linear and multiple regressions", "Expert opinions only", "Spreadsheets only", "Moving averages only"], "a": 0}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Regression and Econometric Models establish:", "o": ["Input-output relationships only", "Cause-and-effect relationships", "Employee relationships", "Network connections"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "Regression and Econometric Models are considered:", "o": ["Less powerful than time-series models", "More powerful but more complex than time-series models", "Simpler than all forecasting models", "Based only on expert opinions"], "a": 1}, {"t": "mc", "sec": "أنواع نماذج التنبؤ", "q": "The results of Regression and Econometric Models are generally:", "o": ["More accurate", "Less accurate", "Always incorrect", "Unrelated to variables"], "a": 0}, {"t": "mc", "sec": "نماذج الشبكات والتحسين", "q": "Network and Optimization Models are integrated into DSS when decisions involve:", "o": ["Resource allocation", "Project control", "Transportation and scheduling", "All of the above"], "a": 3}, {"t": "mc", "sec": "نماذج الشبكات والتحسين", "q": "Which of the following is an application of Network and Optimization Models?", "o": ["Location selection", "Inventory management", "Distribution", "All of the above"], "a": 3}, {"t": "mc", "sec": "نماذج الشبكات والتحسين", "q": "An example of Network and Optimization Models is finding:", "o": ["The best location for an operation or manufacturing", "The best employee name", "The fastest typing speed", "The oldest computer"], "a": 0}, {"t": "mc", "sec": "نماذج الشبكات والتحسين", "q": "Network and Optimization Models typically use:", "o": ["Linear regression technique", "Judgment methods", "Naïve Exploration", "Moving Average only"], "a": 0}, {"t": "mc", "sec": "نماذج الشبكات والتحسين", "q": "Linear regression technique falls into the class of:", "o": ["Database management tools", "Mathematical programming tools", "Communication tools", "Operating systems"], "a": 1}, {"t": "mc", "sec": "نماذج الشبكات والتحسين", "q": "Optimization techniques help problem solvers find values that:", "o": ["Increase costs only", "Minimize or maximize a specified formula", "Eliminate all constraints", "Ignore available resources"], "a": 1}, {"t": "mc", "sec": "البرمجة الخطية", "q": "A linear programming situation consists of how many elements according to the lecture?", "o": ["Four", "Five", "Six", "Seven"], "a": 2}, {"t": "mc", "sec": "البرمجة الخطية", "q": "Which of the following is the first element of linear programming?", "o": ["Constraints", "Decision variables", "Capacities", "Objective function"], "a": 1}, {"t": "mc", "sec": "البرمجة الخطية", "q": "Decision variables represent:", "o": ["Values we try to find by applying the model", "Available computer resources", "Historical information", "Fixed costs only"], "a": 0}, {"t": "mc", "sec": "البرمجة الخطية", "q": "The objective function is:", "o": ["A database table", "A mathematical expression showing a linear relationship between the goal and decision variables", "A list of employees", "A forecasting assumption"], "a": 1}, {"t": "mc", "sec": "البرمجة الخطية", "q": "Coefficients of the objective function express:", "o": ["The rate at which the objective function value changes", "The number of users", "The amount of stored data", "The number of constraints only"], "a": 0}, {"t": "mc", "sec": "البرمجة الخطية", "q": "Constraints represent:", "o": ["Unlimited resources", "Linear inequalities reflecting limited resources", "Historical data", "Expert opinions"], "a": 1}, {"t": "mc", "sec": "البرمجة الخطية", "q": "I/O Coefficients indicate:", "o": ["The number of decision-makers", "The rate at which a given resource is utilized or depleted", "The total number of models", "The forecasting period"], "a": 1}, {"t": "mc", "sec": "البرمجة الخطية", "q": "Capacities express:", "o": ["The minimum resources needed", "The number of employees", "The maximum profit only", "The number of variables"], "a": 0}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "What is a model-driven Decision Support System (MDSS)?", "o": ["A system used only for storing data", "A system that utilizes models to solve problems and support decision-making", "A system used for communication only", "A system designed for data entry"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Which of the following is an example of a model used in MDSS?", "o": ["Statistical model", "Financial model", "Mathematical model", "All of the above"], "a": 3}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "A model-driven DSS may employ:", "o": ["Only one model", "Two models only", "A single model or a combination of multiple models", "No models"], "a": 2}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Simple models provide:", "o": ["Basic functionality", "Complex data integration", "Complete automation", "Data storage only"], "a": 0}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Combining two or more models allows users to:", "o": ["Delete information", "Analyze complex data", "Reduce system functionality", "Stop decision-making"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Model-driven DSS are generally:", "o": ["Highly data intensive", "Not data intensive", "Used only for data storage", "Independent of decision-makers"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Model-driven DSS mainly use parameters entered by:", "o": ["Customers", "Programmers only", "Decision-makers", "Suppliers"], "a": 2}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Model-driven DSS generate optimal solutions consistent with:", "o": ["Time and resource constraints", "Employee preferences only", "Marketing activities only", "Database size"], "a": 0}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Building a proprietary MDSS requires understanding:", "o": ["Modeling and analytical tools", "Social media applications", "Computer hardware only", "Operating systems only"], "a": 0}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Building model-driven DSS requires:", "o": ["No expertise", "A considerable level of expertise", "Only financial resources", "Basic computer knowledge only"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Who needs to work closely to develop an efficient MDSS?", "o": ["Customers and suppliers", "Managers and DSS analysts", "Employees and customers", "Programmers and accountants only"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Which of the following is a decision-making situation supported by MDSS?", "o": ["Credit and lending decisions", "Product demand forecasting", "Budgeting decisions", "All of the above"], "a": 3}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Which of the following is NOT mentioned as an application of MDSS?", "o": ["Investment decisions", "Project planning", "Resource allocation", "Social networking"], "a": 3}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Each model-driven DSS has:", "o": ["A clear objective and specific purpose", "No specific purpose", "Only one user", "No analytical capabilities"], "a": 0}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "MDSS usually carries out:", "o": ["Network analysis only", "Sensitivity analysis or What-if analysis", "Data entry analysis", "File management"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Does a model-driven DSS make the final decision?", "o": ["Yes, always", "Yes, automatically", "No, it generates alternatives for decision-makers", "No, it has no analytical role"], "a": 2}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "What is the most important aspect of a model-driven DSS?", "o": ["Database", "Network", "Model", "User interface"], "a": 2}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "What is the most crucial step in building an MDSS?", "o": ["Selecting the model", "Designing the network", "Installing software", "Creating user accounts"], "a": 0}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Modeling is the process of:", "o": ["Collecting financial information only", "Identifying an appropriate model for a prospective MDSS", "Deleting unnecessary data", "Developing computer hardware"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Modeling begins with:", "o": ["Model validation", "Problem identification", "Data deletion", "Final decision-making"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Model validation is performed to ensure that the model:", "o": ["Works well and generates appropriate results", "Stores more data", "Reduces the number of users", "Eliminates all assumptions"], "a": 0}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Model validation is done by comparing:", "o": ["Different databases", "Model output and actual behavior of the event", "User opinions and company profits", "Hardware and software costs"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Assumptions are defined as:", "o": ["Final decisions", "Predictions or best guesses", "Historical records only", "Guaranteed results"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Assumptions play an important role in:", "o": ["Defining problems and dealing with uncertainty", "Installing applications", "Managing computer networks", "Storing information"], "a": 0}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Which analysis is used to test assumptions?", "o": ["Network analysis", "Sensitivity or What-if analysis", "Database analysis", "Security analysis"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Static analysis takes into consideration:", "o": ["Long-term system responses", "A single snapshot of a situation", "Continuous changes over time", "Real-time system behavior"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Static analysis assumes that the situation:", "o": ["Changes continuously", "Remains stable", "Becomes more complex", "Is unpredictable"], "a": 1}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Dynamic analysis considers that a situation:", "o": ["Never changes", "Remains stable", "Changes over time", "Is always predictable"], "a": 2}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Which of the following may cause changes in a situation during dynamic analysis?", "o": ["Cost", "Rules and regulations", "Time", "All of the above"], "a": 3}, {"t": "mc", "sec": "نظم DSS المبنية على النماذج", "q": "Dynamic analysis involves testing a program or software system:", "o": ["In real-time", "Only once", "Without parameters", "Without considering changes"], "a": 0}];
+const KEYS = ["A","B","C","D","E"];
+let queue=[], idx=0, score=0, wrong=0, answered=false, wrongList=[];
+
+const $ = s => document.querySelector(s);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function build(mode){
+  let pool = ALL.filter(q => mode==="all" || q.t===mode);
+  pool = pool.map(q=>{
+    const order = shuffle(q.o.map((_,i)=>i));
+    return {sec:q.sec, t:q.t, q:q.q, o:order.map(i=>q.o[i]), a:order.indexOf(q.a)};
+  });
+  return shuffle(pool);
+}
+
+function start(mode){
+  queue = build(mode); idx=0; score=0; wrong=0; wrongList=[];
+  $("#start").classList.add("hide"); $("#result").classList.add("hide");
+  $("#quiz").classList.remove("hide"); $("#hdr").classList.remove("hide");
+  render();
+}
+
+function render(){
+  answered=false;
+  const q = queue[idx];
+  $("#sec").textContent = q.sec;
+  $("#qnum").textContent = "سؤال " + (idx+1) + " من " + queue.length;
+  $("#qtext").textContent = q.q;
+  $("#fb").className="fb"; $("#fb").textContent="";
+  $("#next").classList.add("hide");
+  $("#next").textContent = (idx === queue.length-1) ? "شوف النتيجة" : "السؤال اللي بعده";
+  const box = $("#opts"); box.innerHTML="";
+  q.o.forEach((text,i)=>{
+    const b = document.createElement("button");
+    b.className="opt"; b.type="button";
+    b.innerHTML = '<span class="k">'+KEYS[i]+'</span><span class="tx"></span><span class="mk"></span>';
+    b.querySelector(".tx").textContent = text;
+    b.addEventListener("click", ()=>pick(i));
+    box.appendChild(b);
+  });
+  updateHeader();
+}
+
+function pick(i){
+  if(answered) return;
+  answered = true;
+  const q = queue[idx];
+  const btns = [...$("#opts").children];
+  const right = (i === q.a);
+  btns.forEach((b,j)=>{
+    b.disabled = true;
+    if(j === q.a){ b.classList.add("good"); b.querySelector(".mk").textContent="✓"; }
+    else if(j === i){ b.classList.add("bad"); b.querySelector(".mk").textContent="✗"; }
+    else { b.classList.add("dim"); }
+  });
+  const fb = $("#fb");
+  if(right){ score++; fb.className="fb show ok"; fb.textContent="إجابة صحيحة ✓"; }
+  else {
+    wrong++; fb.className="fb show bad";
+    fb.innerHTML = 'إجابة غلط — الصح هو <b>'+KEYS[q.a]+'</b><span class="en"></span>';
+    fb.querySelector(".en").textContent = q.o[q.a];
+    wrongList.push({q:q.q, mine:q.o[i], right:q.o[q.a], sec:q.sec});
+  }
+  $("#next").classList.remove("hide");
+  updateHeader();
+}
+
+function updateHeader(){
+  const done = idx + (answered?1:0);
+  $("#prog").textContent = "سؤال " + Math.min(done+ (answered?0:1), queue.length) + " من " + queue.length;
+  $("#barfill").style.width = (done/queue.length*100).toFixed(1) + "%";
+  $("#tok").textContent = "صح " + score;
+  $("#tbad").textContent = "غلط " + wrong;
+}
+
+$("#next").addEventListener("click", ()=>{
+  if(idx < queue.length-1){ idx++; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+  else finish();
+});
+
+function finish(){
+  $("#quiz").classList.add("hide"); $("#hdr").classList.add("hide");
+  $("#result").classList.remove("hide");
+  const n = queue.length, pct = Math.round(score/n*100);
+  $("#rscore").textContent = score + " من " + n;
+  $("#rpct").textContent = pct + "% صح — غلط " + wrong;
+  $("#revcard").classList.add("hide");
+  const list = $("#revlist"); list.innerHTML="";
+  if(!wrongList.length){ $("#rnone").textContent="مفيش ولا غلطة 👏"; $("#showrev").classList.add("hide"); }
+  else {
+    $("#rnone").textContent="";
+    $("#showrev").classList.remove("hide");
+    $("#showrev").textContent = "شوف الأسئلة اللي غلطت فيها (" + wrongList.length + ")";
+    wrongList.forEach(w=>{
+      const d = document.createElement("div"); d.className="rev";
+      const a = document.createElement("div"); a.className="rq"; a.textContent = w.q;
+      const mine = document.createElement("div"); mine.className="rb"; mine.textContent = "✗ " + w.mine;
+      const right = document.createElement("div"); right.className="ra"; right.textContent = "✓ " + w.right;
+      d.appendChild(a); d.appendChild(mine); d.appendChild(right); list.appendChild(d);
+    });
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("#showrev").addEventListener("click", ()=>{ $("#revcard").classList.toggle("hide"); });
+$("#again").addEventListener("click", ()=>{ $("#start").classList.remove("hide"); $("#result").classList.add("hide"); $("#hdr").classList.add("hide"); window.scrollTo({top:0}); });
+$("#quit").addEventListener("click", ()=>{ if(confirm("تبدأ من الأول؟ التقدم الحالي هيضيع.")){ $("#quiz").classList.add("hide"); $("#hdr").classList.add("hide"); $("#start").classList.remove("hide"); window.scrollTo({top:0}); } });
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click", ()=>start(b.dataset.mode)));
+</script>
+</body>
+</html>
