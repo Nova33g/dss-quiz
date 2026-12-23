@@ -31,13 +31,13 @@ header{
   position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);
   backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
 }
-.hrow{max-width:640px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
-.brand{font-weight:700;font-size:15px;color:var(--brand);white-space:nowrap}
-.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.hrow{max-width:640px;margin:0 auto;padding:9px 13px;display:flex;align-items:center;gap:9px}
+.brand{flex:0 0 auto;font-weight:700;font-size:14px;color:var(--brand);white-space:nowrap;line-height:1.2}
+.brand small{display:block;font-weight:600;font-size:10.5px;color:var(--muted);white-space:nowrap}
 .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden;min-width:40px}
 .bar i{display:block;height:100%;width:0%;background:var(--brand);transition:width .25s ease}
-.tally{display:flex;gap:6px;font-size:12px;font-weight:600;white-space:nowrap}
-.tally span{padding:3px 7px;border-radius:8px}
+.tally{flex:0 0 auto;display:flex;gap:5px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.tally span{padding:3px 6px;border-radius:8px}
 .t-ok{color:var(--ok);background:var(--ok-soft)}
 .t-bad{color:var(--bad);background:var(--bad-soft)}
 main{padding-top:16px}
@@ -46,7 +46,7 @@ h1{font-size:22px;margin:6px 0 4px;font-weight:800;letter-spacing:-.2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
 .chip{display:inline-block;font-size:12px;font-weight:600;color:var(--brand);background:var(--brand-soft);
   border-radius:8px;padding:4px 9px;margin-bottom:12px}
-.qtext{direction:ltr;text-align:left;font-size:17px;line-height:1.45;font-weight:600;margin:0 0 16px;letter-spacing:.1px}
+.qtext{direction:ltr;text-align:left;overflow-wrap:anywhere;font-size:17px;line-height:1.45;font-weight:600;margin:0 0 16px;letter-spacing:.1px}
 .qnum{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{
@@ -60,7 +60,7 @@ h1{font-size:22px;margin:6px 0 4px;font-weight:800;letter-spacing:-.2px}
   flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--line);color:var(--muted)
 }
-.opt .tx{flex:1}
+.opt .tx{flex:1;overflow-wrap:anywhere}
 .opt .mk{font-size:18px;font-weight:800;width:18px;text-align:center}
 .opt.good{border-color:var(--ok);background:var(--ok-soft)}
 .opt.good .k{background:var(--ok);border-color:var(--ok);color:#fff}
